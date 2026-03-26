@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plano Alimentar - Controle de Calorias</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.15);
+      padding: 32px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2d6a4f;
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #888;
+      font-size: .9rem;
+      margin-bottom: 28px;
+    }
+
+    /* Meta section */
+    .meta-section {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .meta-section .form-group { flex: 1; min-width: 150px; }
+
+    label {
+      display: block;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+      font-size: .9rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color .3s;
+    }
+
+    input:focus, select:focus { border-color: #11998e; }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+    }
+
+    .btn:hover { opacity: .9; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #ef5350;
+      color: #fff;
+      font-size: .8rem;
+      padding: 6px 12px;
+    }
+
+    .btn-secondary {
+      background: #78909c;
+      color: #fff;
+      font-size: .8rem;
+      padding: 6px 12px;
+    }
+
+    .btn-full { width: 100%; margin-top: 10px; }
+
+    /* Progress bar */
+    .progress-container {
+      margin: 20px 0;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #555;
+      font-size: .95rem;
+    }
+
+    .progress-bar {
+      background: #e8e8e8;
+      border-radius: 12px;
+      height: 28px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 12px;
+      transition: width .5s ease, background .5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .8rem;
+      font-weight: 700;
+      color: #fff;
+      min-width: 40px;
+    }
+
+    .status-msg {
+      text-align: center;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .status-under  { background: #e3f2fd; color: #1565c0; }
+    .status-ok     { background: #e8f5e9; color: #2e7d32; }
+    .status-over   { background: #fce4ec; color: #c62828; }
+
+    /* Add food section */
+    .add-food-section {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .add-food-section .form-group { flex: 1; min-width: 120px; }
+
+    /* Meal sections */
+    .meal-card {
+      background: #fafafa;
+      border: 2px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .meal-header h3 {
+      color: #2d6a4f;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meal-header .meal-total {
+      font-weight: 700;
+      color: #555;
+      font-size: .95rem;
+    }
+
+    .food-list {
+      list-style: none;
+    }
+
+    .food-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid #eee;
+      font-size: .9rem;
+      color: #555;
+    }
+
+    .food-item:last-child { border-bottom: none; }
+
+    .food-item .food-name { flex: 1; }
+    .food-item .food-qty { width: 80px; text-align: right; color: #888; }
+    .food-item .food-cal { width: 80px; text-align: right; font-weight: 600; color: #333; }
+    .food-item .food-remove {
+      margin-left: 8px;
+      background: none;
+      border: none;
+      color: #ef5350;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .food-item .food-remove:hover { background: #ffebee; }
+
+    .empty-msg {
+      text-align: center;
+      color: #bbb;
+      font-size: .85rem;
+      padding: 12px;
+      font-style: italic;
+    }
+
+    /* Summary */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .summary-item {
+      text-align: center;
+      padding: 16px;
+      border-radius: 12px;
+      background: #f5f5f5;
+    }
+
+    .summary-item .number {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #333;
+    }
+
+    .summary-item .label-text {
+      font-size: .8rem;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    /* Food database search */
+    .search-wrapper { position: relative; }
+
+    .search-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 2px solid #11998e;
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 10;
+      display: none;
+    }
+
+    .search-results.show { display: block; }
+
+    .search-result-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: .9rem;
+      display: flex;
+      justify-content: space-between;
+      color: #555;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .search-result-item:hover { background: #e8f5e9; }
+    .search-result-item .cal-hint { color: #11998e; font-weight: 600; }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 500px) {
+      .card { padding: 20px; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .meta-section, .add-food-section { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header Card -->
+    <div class="card">
+      <h1>Plano Alimentar</h1>
+      <p class="subtitle">Controle diário de calorias</p>
+
+      <!-- Meta diária -->
+      <div class="meta-section">
+        <div class="form-group">
+          <label for="daily-goal">Meta diária (kcal)</label>
+          <input type="number" id="daily-goal" value="2000" min="500" max="10000" step="50" onchange="updateProgress()" />
+        </div>
+        <div class="form-group">
+          <label for="meal-select">Refeição</label>
+          <select id="meal-select">
+            <option value="cafe">Café da manhã</option>
+            <option value="lanche-m">Lanche da manhã</option>
+            <option value="almoco">Almoço</option>
+            <option value="lanche-t">Lanche da tarde</option>
+            <option value="jantar">Jantar</option>
+            <option value="ceia">Ceia</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Adicionar alimento -->
+      <div class="add-food-section">
+        <div class="form-group search-wrapper" style="flex:2">
+          <label for="food-name">Alimento</label>
+          <input type="text" id="food-name" placeholder="Digite ou pesquise..." autocomplete="off" oninput="searchFood()" onfocus="searchFood()" />
+          <div class="search-results" id="search-results"></div>
+        </div>
+        <div class="form-group">
+          <label for="food-qty">Qtd (g/ml)</label>
+          <input type="number" id="food-qty" placeholder="100" min="1" step="1" />
+        </div>
+        <div class="form-group">
+          <label for="food-cal">Calorias</label>
+          <input type="number" id="food-cal" placeholder="kcal" min="0" step="1" />
+        </div>
+        <div style="padding-bottom:2px">
+          <button class="btn btn-primary" onclick="addFood()">Adicionar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Card -->
+    <div class="card">
+      <div class="progress-container">
+        <div class="progress-header">
+          <span id="cal-consumed">0 kcal consumidas</span>
+          <span id="cal-goal">Meta: 2000 kcal</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width: 0%; background: #78909c;">0%</div>
+        </div>
+      </div>
+      <div class="status-msg status-under" id="status-msg">
+        Você ainda não registrou nenhum alimento hoje.
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="number" id="total-items">0</div>
+          <div class="label-text">Alimentos</div>
+        </div>
+        <div class="summary-item">
+          <div class="number" id="total-cal">0</div>
+          <div class="label-text">kcal total</div>
+        </div>
+        <div class="summary-item">
+          <div class="number" id="remaining-cal">2000</div>
+          <div class="label-text">kcal restantes</div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-secondary" onclick="exportDay()">Exportar resumo</button>
+        <button class="btn btn-danger" onclick="clearAll()">Limpar tudo</button>
+      </div>
+    </div>
+
+    <!-- Meal Cards -->
+    <div id="meals-container"></div>
+  </div>
+
+  <script>
+    // Food database (calories per 100g)
+    const foodDB = [
+      { name: 'Arroz branco cozido',     cal: 130 },
+      { name: 'Arroz integral cozido',    cal: 124 },
+      { name: 'Feijão preto cozido',      cal: 77  },
+      { name: 'Feijão carioca cozido',    cal: 76  },
+      { name: 'Frango grelhado (peito)',   cal: 159 },
+      { name: 'Carne bovina (patinho)',    cal: 219 },
+      { name: 'Carne bovina (alcatra)',    cal: 235 },
+      { name: 'Carne suína (lombo)',       cal: 210 },
+      { name: 'Peixe tilápia grelhada',    cal: 128 },
+      { name: 'Salmão grelhado',           cal: 208 },
+      { name: 'Ovo cozido',               cal: 146 },
+      { name: 'Ovo frito',                cal: 240 },
+      { name: 'Banana',                   cal: 89  },
+      { name: 'Maçã',                     cal: 52  },
+      { name: 'Laranja',                  cal: 47  },
+      { name: 'Mamão',                    cal: 40  },
+      { name: 'Manga',                    cal: 60  },
+      { name: 'Uva',                      cal: 69  },
+      { name: 'Melancia',                 cal: 30  },
+      { name: 'Abacate',                  cal: 160 },
+      { name: 'Morango',                  cal: 32  },
+      { name: 'Alface',                   cal: 15  },
+      { name: 'Tomate',                   cal: 18  },
+      { name: 'Cenoura crua',             cal: 41  },
+      { name: 'Batata cozida',            cal: 87  },
+      { name: 'Batata doce cozida',       cal: 77  },
+      { name: 'Mandioca cozida',          cal: 125 },
+      { name: 'Macarrão cozido',          cal: 124 },
+      { name: 'Pão francês',              cal: 300 },
+      { name: 'Pão integral',             cal: 247 },
+      { name: 'Tapioca',                  cal: 330 },
+      { name: 'Queijo mussarela',         cal: 330 },
+      { name: 'Queijo branco (minas)',     cal: 264 },
+      { name: 'Presunto',                 cal: 107 },
+      { name: 'Leite integral',           cal: 60  },
+      { name: 'Leite desnatado',          cal: 35  },
+      { name: 'Iogurte natural',          cal: 51  },
+      { name: 'Iogurte grego',            cal: 90  },
+      { name: 'Café (sem açúcar)',         cal: 2   },
+      { name: 'Suco de laranja natural',   cal: 45  },
+      { name: 'Refrigerante',             cal: 42  },
+      { name: 'Cerveja',                  cal: 43  },
+      { name: 'Açúcar (1 colher chá)',    cal: 387 },
+      { name: 'Azeite de oliva (1 col.)', cal: 884 },
+      { name: 'Manteiga',                 cal: 717 },
+      { name: 'Granola',                  cal: 421 },
+      { name: 'Aveia',                    cal: 394 },
+      { name: 'Castanha do Pará',         cal: 656 },
+      { name: 'Amendoim torrado',         cal: 544 },
+      { name: 'Chocolate ao leite',       cal: 535 },
+      { name: 'Brigadeiro',               cal: 347 },
+      { name: 'Coxinha',                  cal: 263 },
+      { name: 'Pizza (fatia)',            cal: 266 },
+      { name: 'Hambúrguer',              cal: 295 },
+      { name: 'Açaí',                    cal: 247 },
+    ];
+
+    const mealNames = {
+      'cafe':     '☕ Café da manhã',
+      'lanche-m': '🍎 Lanche da manhã',
+      'almoco':   '🍽️ Almoço',
+      'lanche-t': '🍪 Lanche da tarde',
+      'jantar':   '🌙 Jantar',
+      'ceia':     '🥛 Ceia',
+    };
+
+    // State
+    let meals = {
+      'cafe': [], 'lanche-m': [], 'almoco': [],
+      'lanche-t': [], 'jantar': [], 'ceia': [],
+    };
+
+    // Load from localStorage
+    function loadState() {
+      const saved = localStorage.getItem('planoAlimentar');
+      if (saved) {
+        const data = JSON.parse(saved);
+        meals = data.meals || meals;
+        if (data.goal) document.getElementById('daily-goal').value = data.goal;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem('planoAlimentar', JSON.stringify({
+        meals,
+        goal: document.getElementById('daily-goal').value,
+      }));
+    }
+
+    // Search food database
+    function searchFood() {
+      const query = document.getElementById('food-name').value.toLowerCase().trim();
+      const container = document.getElementById('search-results');
+
+      if (query.length < 2) {
+        container.classList.remove('show');
+        return;
+      }
+
+      const results = foodDB.filter(f => f.name.toLowerCase().includes(query)).slice(0, 8);
+
+      if (results.length === 0) {
+        container.classList.remove('show');
+        return;
+      }
+
+      container.innerHTML = results.map(f => `
+        <div class="search-result-item" onclick="selectFood('${f.name}', ${f.cal})">
+          <span>${f.name}</span>
+          <span class="cal-hint">${f.cal} kcal/100g</span>
+        </div>
+      `).join('');
+      container.classList.add('show');
+    }
+
+    function selectFood(name, calPer100) {
+      document.getElementById('food-name').value = name;
+      document.getElementById('search-results').classList.remove('show');
+
+      const qty = document.getElementById('food-qty').value || 100;
+      document.getElementById('food-cal').value = Math.round(calPer100 * qty / 100);
+
+      if (!document.getElementById('food-qty').value) {
+        document.getElementById('food-qty').value = 100;
+      }
+    }
+
+    // Recalculate calories when quantity changes
+    document.getElementById('food-qty').addEventListener('input', function() {
+      const name = document.getElementById('food-name').value;
+      const match = foodDB.find(f => f.name === name);
+      if (match) {
+        const qty = parseFloat(this.value) || 100;
+        document.getElementById('food-cal').value = Math.round(match.cal * qty / 100);
+      }
+    });
+
+    // Close search results on click outside
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.search-wrapper')) {
+        document.getElementById('search-results').classList.remove('show');
+      }
+    });
+
+    // Add food
+    function addFood() {
+      const name = document.getElementById('food-name').value.trim();
+      const qty  = parseFloat(document.getElementById('food-qty').value);
+      const cal  = parseFloat(document.getElementById('food-cal').value);
+      const meal = document.getElementById('meal-select').value;
+
+      if (!name) { alert('Informe o nome do alimento.'); return; }
+      if (!cal || cal <= 0) { alert('Informe as calorias.'); return; }
+
+      meals[meal].push({
+        name,
+        qty: qty || 0,
+        cal: Math.round(cal),
+        id: Date.now(),
+      });
+
+      // Clear inputs
+      document.getElementById('food-name').value = '';
+      document.getElementById('food-qty').value = '';
+      document.getElementById('food-cal').value = '';
+
+      saveState();
+      render();
+    }
+
+    // Remove food
+    function removeFood(mealKey, foodId) {
+      meals[mealKey] = meals[mealKey].filter(f => f.id !== foodId);
+      saveState();
+      render();
+    }
+
+    // Calculate totals
+    function getTotalCalories() {
+      let total = 0;
+      for (const key in meals) {
+        for (const food of meals[key]) {
+          total += food.cal;
+        }
+      }
+      return total;
+    }
+
+    function getTotalItems() {
+      let total = 0;
+      for (const key in meals) total += meals[key].length;
+      return total;
+    }
+
+    function getMealCalories(mealKey) {
+      return meals[mealKey].reduce((sum, f) => sum + f.cal, 0);
+    }
+
+    // Update progress
+    function updateProgress() {
+      const goal = parseFloat(document.getElementById('daily-goal').value) || 2000;
+      const total = getTotalCalories();
+      const pct = Math.min((total / goal) * 100, 100);
+      const remaining = Math.max(goal - total, 0);
+
+      document.getElementById('cal-consumed').textContent = `${total} kcal consumidas`;
+      document.getElementById('cal-goal').textContent = `Meta: ${goal} kcal`;
+      document.getElementById('total-items').textContent = getTotalItems();
+      document.getElementById('total-cal').textContent = total;
+      document.getElementById('remaining-cal').textContent = total > goal ? 0 : remaining;
+
+      const fill = document.getElementById('progress-fill');
+      fill.style.width = Math.max(pct, 3) + '%';
+      fill.textContent = Math.round(pct) + '%';
+
+      const status = document.getElementById('status-msg');
+
+      if (getTotalItems() === 0) {
+        fill.style.background = '#78909c';
+        status.className = 'status-msg status-under';
+        status.textContent = 'Você ainda não registrou nenhum alimento hoje.';
+      } else if (total < goal * 0.8) {
+        fill.style.background = '#42a5f5';
+        status.className = 'status-msg status-under';
+        status.textContent = `Faltam ${remaining} kcal para atingir sua meta. Continue comendo bem!`;
+      } else if (total <= goal * 1.05) {
+        fill.style.background = '#66bb6a';
+        status.className = 'status-msg status-ok';
+        if (total <= goal) {
+          status.textContent = `Muito bem! Você está dentro da meta. Restam ${remaining} kcal.`;
+        } else {
+          status.textContent = `Você atingiu a meta diária! Total: ${total} kcal.`;
+        }
+      } else {
+        fill.style.background = '#ef5350';
+        status.className = 'status-msg status-over';
+        status.textContent = `Atenção! Você ultrapassou a meta em ${total - goal} kcal.`;
+      }
+
+      saveState();
+    }
+
+    // Render meal cards
+    function renderMeals() {
+      const container = document.getElementById('meals-container');
+      let html = '';
+
+      for (const key in mealNames) {
+        const foods = meals[key];
+        const mealCal = getMealCalories(key);
+
+        html += `
+          <div class="card meal-card">
+            <div class="meal-header">
+              <h3>${mealNames[key]}</h3>
+              <span class="meal-total">${mealCal} kcal</span>
+            </div>`;
+
+        if (foods.length === 0) {
+          html += `<p class="empty-msg">Nenhum alimento registrado</p>`;
+        } else {
+          html += `<ul class="food-list">`;
+          for (const food of foods) {
+            html += `
+              <li class="food-item">
+                <span class="food-name">${food.name}</span>
+                <span class="food-qty">${food.qty ? food.qty + 'g' : '-'}</span>
+                <span class="food-cal">${food.cal} kcal</span>
+                <button class="food-remove" onclick="removeFood('${key}', ${food.id})" title="Remover">&times;</button>
+              </li>`;
+          }
+          html += `</ul>`;
+        }
+
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // Render all
+    function render() {
+      renderMeals();
+      updateProgress();
+    }
+
+    // Clear all
+    function clearAll() {
+      if (!confirm('Tem certeza que deseja limpar todos os registros de hoje?')) return;
+      for (const key in meals) meals[key] = [];
+      saveState();
+      render();
+    }
+
+    // Export summary
+    function exportDay() {
+      const goal = document.getElementById('daily-goal').value;
+      const total = getTotalCalories();
+      let text = `RESUMO ALIMENTAR DO DIA\n`;
+      text += `${'='.repeat(40)}\n`;
+      text += `Meta: ${goal} kcal | Consumido: ${total} kcal\n`;
+      text += `Status: ${total <= goal ? 'DENTRO DA META' : 'ACIMA DA META (' + (total - goal) + ' kcal excedentes)'}\n\n`;
+
+      for (const key in mealNames) {
+        const foods = meals[key];
+        if (foods.length === 0) continue;
+        text += `${mealNames[key]} (${getMealCalories(key)} kcal)\n`;
+        for (const f of foods) {
+          text += `  - ${f.name}${f.qty ? ' (' + f.qty + 'g)' : ''}: ${f.cal} kcal\n`;
+        }
+        text += '\n';
+      }
+
+      // Copy to clipboard
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Resumo copiado para a área de transferência!');
+      }).catch(() => {
+        // Fallback: show in prompt
+        const w = window.open('', '_blank');
+        w.document.write('<pre>' + text + '</pre>');
+      });
+    }
+
+    // Allow Enter to add food
+    document.getElementById('food-cal').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') addFood();
+    });
+
+    // Init
+    loadState();
+    render();
+  </script>
+</body>
+</html>
